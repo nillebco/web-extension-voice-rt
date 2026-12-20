@@ -13,7 +13,9 @@ export default [
             sourceType: 'module',
             globals: {
                 ...globals.browser,
-                ...globals.webextensions
+                ...globals.webextensions,
+                __TURN_USERNAME__: 'readonly',
+                __TURN_CREDENTIAL__: 'readonly'
             }
         },
         rules: {
