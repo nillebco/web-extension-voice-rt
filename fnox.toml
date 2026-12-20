@@ -1,0 +1,10 @@
+default_provider = "protonpass-personal"
+
+[providers.protonpass-personal]
+type = "proton-pass"
+vault = "Personal"
+
+[secrets]
+# Twilio TURN credentials, baked into the extension bundle at build time
+TURN_USERNAME = { value = "pass://Personal/web-extension-voice-rt - Twilio TURN username/note" }
+TURN_CREDENTIAL = { value = "pass://Personal/web-extension-voice-rt - Twilio TURN credential/note" }

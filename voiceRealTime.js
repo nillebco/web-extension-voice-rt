@@ -56,6 +56,20 @@ async function getApiKey(voice, model) {
   return apiKey;
 }
 
+// TURN credentials are injected at build time (see vite.config.ts / README):
+//   fnox exec -- npm run build
+// Without them the extension falls back to STUN only.
+function turnServers() {
+  const username = __TURN_USERNAME__;
+  const credential = __TURN_CREDENTIAL__;
+  if (!username || !credential) return [];
+  return ['udp', 'tcp'].map(transport => ({
+    urls: `turn:global.turn.twilio.com:3478?transport=${transport}`,
+    username,
+    credential,
+  }));
+}
+
 async function startSession() {
   console.log("Starting realtime voice session with OpenAI");
 
@@ -70,17 +84,7 @@ async function startSession() {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
-      // Add multiple free TURN servers for better connectivity
-      {
-        urls: 'turn:global.turn.twilio.com:3478?transport=udp',
-        username: 'f4b4035eaa76f77e3ffae85f5f6a17d02b66a4c48beee32ba12168c6e8febed3',
-        credential: 'w1WpDzeY9/yY3wh6YGUevMi7euPqeJRb+9H1J7yvDYY='
-      },
-      {
-        urls: 'turn:global.turn.twilio.com:3478?transport=tcp',
-        username: 'f4b4035eaa76f77e3ffae85f5f6a17d02b66a4c48beee32ba12168c6e8febed3',
-        credential: 'w1WpDzeY9/yY3wh6YGUevMi7euPqeJRb+9H1J7yvDYY='
-      }
+      ...turnServers(),
     ],
     iceCandidatePoolSize: 10
   });
